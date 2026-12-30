@@ -19,9 +19,15 @@ AGT3Car::AGT3Car()
 
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 
-	static ConstructorHelpers::FObjectFinderOptional<UStaticMesh> BodyAsset(TEXT("/Game/Vehicles/GT3/SM_GT3Body"));
-	static ConstructorHelpers::FObjectFinderOptional<UStaticMesh> FrontAsset(TEXT("/Game/Vehicles/GT3/SM_GT3WheelFront"));
-	static ConstructorHelpers::FObjectFinderOptional<UStaticMesh> RearAsset(TEXT("/Game/Vehicles/GT3/SM_GT3WheelRear"));
+	// "Mercedes AMG GT3 Evo 2020 | www.vecarz.com" by vecarz, CC BY 4.0. Split by Tools/prepare_car.py.
+#define AMG_MESH(Name) TEXT("/Game/Vehicles/AMG/car/StaticMeshes/" Name)
+	static ConstructorHelpers::FObjectFinderOptional<UStaticMesh> BodyAsset(AMG_MESH("SM_AMG_Body"));
+	static ConstructorHelpers::FObjectFinderOptional<UStaticMesh> WheelFL(AMG_MESH("SM_AMG_WheelFL"));
+	static ConstructorHelpers::FObjectFinderOptional<UStaticMesh> WheelFR(AMG_MESH("SM_AMG_WheelFR"));
+	static ConstructorHelpers::FObjectFinderOptional<UStaticMesh> WheelRL(AMG_MESH("SM_AMG_WheelRL"));
+	static ConstructorHelpers::FObjectFinderOptional<UStaticMesh> WheelRR(AMG_MESH("SM_AMG_WheelRR"));
+#undef AMG_MESH
+	UStaticMesh* Wheels[4] = { WheelFL.Get(), WheelFR.Get(), WheelRL.Get(), WheelRR.Get() };
 
 	Body = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Body"));
 	Body->SetupAttachment(RootComponent);
@@ -33,7 +39,7 @@ AGT3Car::AGT3Car()
 	{
 		WheelMesh[i] = CreateDefaultSubobject<UStaticMeshComponent>(Names[i]);
 		WheelMesh[i]->SetupAttachment(RootComponent);
-		WheelMesh[i]->SetStaticMesh(i < 2 ? FrontAsset.Get() : RearAsset.Get());
+		WheelMesh[i]->SetStaticMesh(Wheels[i]);
 		WheelMesh[i]->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	}
 
@@ -45,7 +51,7 @@ AGT3Car::AGT3Car()
 
 	CockpitCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("CockpitCamera"));
 	CockpitCamera->SetupAttachment(RootComponent);
-	CockpitCamera->SetRelativeLocation(FVector(30, 0, 92)); // bonnet view
+	CockpitCamera->SetRelativeLocation(FVector(-58, -38, 62)); // driver's eye, left-hand seat
 	CockpitCamera->SetFieldOfView(90.f);
 	CockpitCamera->bAutoActivate = false;
 
